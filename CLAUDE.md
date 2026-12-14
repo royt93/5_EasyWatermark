@@ -52,6 +52,8 @@ Build chỉ 1 trục buildType (`debug`, `release`) — không còn `productFlav
 - App phụ thuộc nhiều bản vá `resolutionStrategy.force(...)` trong `app/build.gradle.kts` để khóa version (coroutines-android/core, core-ktx, core, kotlin-stdlib) — cẩn trọng khi nâng cấp.
 - Dùng **kapt** cho Hilt / Room / Glide compiler.
 
+- **Quyền ảnh (chính sách Google Play)**: KHÔNG khai báo/xin `READ_MEDIA_IMAGES`/`READ_MEDIA_VIDEO` — Play chặn (lỗi "Use alternative system pickers"). Chọn ảnh qua Photo Picker; `isStoragePermissionGrated()` coi Android 13+ là đủ quyền đọc. `READ_EXTERNAL_STORAGE` giữ `maxSdkVersion=32`. Guard bằng `ContextExtensionPermissionAndNightRoboTest`, `MainActivityNoMediaPermissionRoboTest`, `MediaPermissionPolicyIntegrationTest` (androidTest).
+
 ## Module
 
 - **`:app`** — toàn bộ ứng dụng.

@@ -25,13 +25,11 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 fun Activity.isStoragePermissionGrated(): Boolean {
-    val readGranted = ContextCompat.checkSelfPermission(
+    // Android 13+: images come from the system photo picker (per-URI grant), no broad media permission.
+    val readGranted = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU ||
+        ContextCompat.checkSelfPermission(
         this,
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            Manifest.permission.READ_MEDIA_IMAGES
-        } else {
-            Manifest.permission.READ_EXTERNAL_STORAGE
-        }
+        Manifest.permission.READ_EXTERNAL_STORAGE
     ) == PackageManager.PERMISSION_GRANTED
 
     val writeGranted =
@@ -52,22 +50,11 @@ fun Activity.preCheckStoragePermission(block: () -> Unit) {
 }
 
 fun Activity.requestPermission() {
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        ActivityCompat.requestPermissions(
-            this,
-            arrayOf(
-                Manifest.permission.READ_MEDIA_IMAGES,
-                Manifest.permission.WRITE_EXTERNAL_STORAGE
-            ),
-            MainActivity.REQ_CODE_REQ_WRITE_PERMISSION
-        )
-    } else {
-        ActivityCompat.requestPermissions(
-            this,
-            arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE, Manifest.permission.WRITE_EXTERNAL_STORAGE),
-            MainActivity.REQ_CODE_REQ_WRITE_PERMISSION
-        )
-    }
+    ActivityCompat.requestPermissions(
+        this,
+        arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE, Manifest.permission.WRITE_EXTERNAL_STORAGE),
+        MainActivity.REQ_CODE_REQ_WRITE_PERMISSION
+    )
 }
 
 inline fun ViewModel.launch(crossinline action: suspend CoroutineScope.() -> Unit): Job {

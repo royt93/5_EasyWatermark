@@ -103,7 +103,6 @@ class SaveImageBSDialogFragmentExportConflictRoboTest {
         // preCheckStoragePermission chặn saveImage() nếu chưa cấp quyền — Robolectric mặc định
         // KHÔNG tự cấp quyền runtime, phải grant thủ công để test được nhánh Export thật.
         shadowOf(context as android.app.Application).grantPermissions(
-            Manifest.permission.READ_MEDIA_IMAGES,
             Manifest.permission.READ_EXTERNAL_STORAGE,
             Manifest.permission.WRITE_EXTERNAL_STORAGE
         )

@@ -25,19 +25,34 @@ class ContextExtensionPermissionAndNightRoboTest {
 
     @Test
     @Config(sdk = [Build.VERSION_CODES.TIRAMISU])
-    fun api33_readMediaImagesOnly_isGranted() {
+    fun api33_noPermissionNeeded_isGranted() {
+        assertThat(activity().isStoragePermissionGrated()).isTrue()
+    }
+
+    @Test
+    @Config(sdk = [Build.VERSION_CODES.UPSIDE_DOWN_CAKE])
+    fun api34_noPermissionNeeded_isGranted() {
+        assertThat(activity().isStoragePermissionGrated()).isTrue()
+    }
+
+    @Test
+    @Config(sdk = [Build.VERSION_CODES.S_V2])
+    fun api32_readExternalRequired() {
         val a = activity()
         assertThat(a.isStoragePermissionGrated()).isFalse()
-        grant(a, Manifest.permission.READ_MEDIA_IMAGES)
+        grant(a, Manifest.permission.READ_EXTERNAL_STORAGE)
         assertThat(a.isStoragePermissionGrated()).isTrue()
     }
 
     @Test
     @Config(sdk = [Build.VERSION_CODES.TIRAMISU])
-    fun api33_legacyReadPermission_isNotEnough() {
-        val a = activity()
-        grant(a, Manifest.permission.READ_EXTERNAL_STORAGE)
-        assertThat(a.isStoragePermissionGrated()).isFalse()
+    fun manifest_doesNotDeclareReadMediaPermissions() {
+        val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val declared = ctx.packageManager
+            .getPackageInfo(ctx.packageName, android.content.pm.PackageManager.GET_PERMISSIONS)
+            .requestedPermissions.orEmpty().toList()
+        assertThat(declared).doesNotContain(Manifest.permission.READ_MEDIA_IMAGES)
+        assertThat(declared).doesNotContain(Manifest.permission.READ_MEDIA_VIDEO)
     }
 
     @Test
@@ -68,9 +83,8 @@ class ContextExtensionPermissionAndNightRoboTest {
 
     @Test
     @Config(sdk = [Build.VERSION_CODES.TIRAMISU])
-    fun preCheck_granted_runsBlock_withoutRequestingPermission() {
+    fun preCheck_api33_runsBlock_withoutRequestingAnyPermission() {
         val a = activity()
-        grant(a, Manifest.permission.READ_MEDIA_IMAGES)
         var ran = false
         a.preCheckStoragePermission { ran = true }
         assertThat(ran).isTrue()
@@ -78,15 +92,27 @@ class ContextExtensionPermissionAndNightRoboTest {
     }
 
     @Test
-    @Config(sdk = [Build.VERSION_CODES.TIRAMISU])
-    fun preCheck_denied_skipsBlock_andRequestsReadMediaImages() {
+    @Config(sdk = [Build.VERSION_CODES.S_V2])
+    fun preCheck_api32_denied_skipsBlock_andRequestsLegacyRead() {
         val a = activity()
         var ran = false
         a.preCheckStoragePermission { ran = true }
         assertThat(ran).isFalse()
         val req = shadowOf(a).lastRequestedPermission
         assertThat(req.requestCode).isEqualTo(MainActivity.REQ_CODE_REQ_WRITE_PERMISSION)
-        assertThat(req.requestedPermissions.toList()).contains(Manifest.permission.READ_MEDIA_IMAGES)
+        assertThat(req.requestedPermissions.toList()).doesNotContain(Manifest.permission.READ_MEDIA_IMAGES)
+        assertThat(req.requestedPermissions.toList()).contains(Manifest.permission.READ_EXTERNAL_STORAGE)
+    }
+
+    @Test
+    @Config(sdk = [Build.VERSION_CODES.S_V2])
+    fun preCheck_api32_granted_runsBlock() {
+        val a = activity()
+        grant(a, Manifest.permission.READ_EXTERNAL_STORAGE)
+        var ran = false
+        a.preCheckStoragePermission { ran = true }
+        assertThat(ran).isTrue()
+        assertThat(shadowOf(a).lastRequestedPermission).isNull()
     }
 
     @Test
