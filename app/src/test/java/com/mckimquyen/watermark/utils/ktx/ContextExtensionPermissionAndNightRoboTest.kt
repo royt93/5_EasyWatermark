@@ -100,8 +100,16 @@ class ContextExtensionPermissionAndNightRoboTest {
         assertThat(ran).isFalse()
         val req = shadowOf(a).lastRequestedPermission
         assertThat(req.requestCode).isEqualTo(MainActivity.REQ_CODE_REQ_WRITE_PERMISSION)
-        assertThat(req.requestedPermissions.toList()).doesNotContain(Manifest.permission.READ_MEDIA_IMAGES)
-        assertThat(req.requestedPermissions.toList()).contains(Manifest.permission.READ_EXTERNAL_STORAGE)
+        assertThat(req.requestedPermissions.toList()).containsExactly(Manifest.permission.READ_EXTERNAL_STORAGE)
+    }
+
+    @Test
+    @Config(sdk = [Build.VERSION_CODES.Q])
+    fun preCheck_api29_denied_requestsReadOnly_neverWrite() {
+        val a = activity()
+        a.preCheckStoragePermission { }
+        val req = shadowOf(a).lastRequestedPermission
+        assertThat(req.requestedPermissions.toList()).containsExactly(Manifest.permission.READ_EXTERNAL_STORAGE)
     }
 
     @Test

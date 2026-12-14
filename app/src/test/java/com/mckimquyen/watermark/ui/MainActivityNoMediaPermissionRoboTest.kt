@@ -50,8 +50,7 @@ class MainActivityNoMediaPermissionRoboTest {
     fun api32_pickPhoto_withoutLegacyRead_requestsReadExternalOnly() {
         val activity = clickPickPhoto()
         val req = shadowOf(activity).lastRequestedPermission
-        assertThat(req.requestedPermissions.toList()).contains(Manifest.permission.READ_EXTERNAL_STORAGE)
-        assertThat(req.requestedPermissions.toList()).doesNotContain(Manifest.permission.READ_MEDIA_IMAGES)
+        assertThat(req.requestedPermissions.toList()).containsExactly(Manifest.permission.READ_EXTERNAL_STORAGE)
         assertThat(activity.supportFragmentManager.findFragmentByTag("GalleryFragment")).isNull()
     }
 }

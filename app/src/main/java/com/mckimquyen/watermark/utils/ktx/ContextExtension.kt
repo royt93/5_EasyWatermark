@@ -50,11 +50,13 @@ fun Activity.preCheckStoragePermission(block: () -> Unit) {
 }
 
 fun Activity.requestPermission() {
-    ActivityCompat.requestPermissions(
-        this,
-        arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE, Manifest.permission.WRITE_EXTERNAL_STORAGE),
-        MainActivity.REQ_CODE_REQ_WRITE_PERMISSION
-    )
+    // Manifest declares WRITE_EXTERNAL_STORAGE only up to API 28; asking for it above that is always denied.
+    val permissions = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE)
+    } else {
+        arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE, Manifest.permission.WRITE_EXTERNAL_STORAGE)
+    }
+    ActivityCompat.requestPermissions(this, permissions, MainActivity.REQ_CODE_REQ_WRITE_PERMISSION)
 }
 
 inline fun ViewModel.launch(crossinline action: suspend CoroutineScope.() -> Unit): Job {
